@@ -1,117 +1,96 @@
 <!DOCTYPE html>
-<html>
+<html lang="ta">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Manasu Light</title>
 <style>
-body{font-family:Arial;text-align:center;background:#f3e8ff;padding:30px}
-h1{color:#7c3aed}
-.mood{font-size:18px;padding:10px 15px;margin:5px;border:none;border-radius:20px;background:white}
-.btn{display:block;width:80%;margin:15px auto;padding:18px;font-size:20px;border:none;border-radius:15px;background:#c4b5fd}
-#flower{font-size:80px;animation:breath 4s infinite}
-@keyframes breath{0%{transform:scale(1)}50%{transform:scale(1.5)}100%{transform:scale(1)}}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:linear-gradient(135deg,#ffe0ec,#e0f2ff);min-height:100vh;padding:20px}
+.card{max-width:480px;margin:auto;background:white;border-radius:24px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.12);text-align:center}
+h1{margin:0;color:#7c3aed}
+.sub{color:#666}
+.moods{display:flex;justify-content:space-between;margin:20px 0}
+.mood{font-size:34px;background:#f5f3ff;border:2px solid transparent;border-radius:16px;padding:10px;cursor:pointer}
+.mood.active{border-color:#7c3aed;background:#ede9fe;transform:scale(1.1)}
+#msg{background:#fff7ed;border-radius:14px;padding:14px;min-height:52px;color:#444}
+.btn{display:block;width:100%;margin:12px 0;padding:15px;border:0;border-radius:14px;background:#8b5cf6;color:white;font-size:17px;cursor:pointer}
+.btn:nth-child(2){background:#ec4899}
+#area{margin-top:16px;color:#444;line-height:1.6}
+.circle{width:110px;height:110px;margin:18px auto;border-radius:50%;background:#a78bfa;animation:breathe 8s infinite}
+@keyframes breathe{0%,100%{transform:scale(.7)}50%{transform:scale(1.15)}}
+.barRow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bar{height:14px;background:#8b5cf6;border-radius:8px}
+.small{color:#888;font-size:13px}
 </style>
 </head>
 <body>
-<h1>🌸 Manasu Light</h1>
-<p>Inniki epdi feel panra?</p>
+<div class="card">
+<h1>✨ Manasu Light</h1>
+<p class="sub">Innki epdi feel panra?</p>
 
-<button class="mood" onclick="show('Bayapadadha, nee nalla pannuva')">😰 Bayam</button>
-<button class="mood" onclick="show('Konjam porumaiya iru, ellam sari aagum')">😡 Kovam</button>
-<button class="mood" onclick="show('Azhadha, naan un kooda iruken')">😢 Sad</button>
-<button class="mood" onclick="show('Moochu vidu, manasu light aagum')">😫 Stress</button>
-<p id="msg"></p>
+<div class="moods" id="moods"></div>
+<div id="msg">Un mood ah select pannu, naan inga dhan iruken 💜</div>
 
-<button class="btn" onclick="openPesalam()">💬 Pesalam</button>
-<div id="pesalam" style="display:none">
-<p>Manasula irukadha eludhu, yaarum paaka maatanga</p>
-<textarea id="text" rows="4" cols="30"></textarea><br>
-<button class="mood" onclick="erase()">Kizhichu Eri 🗑️</button>
-<p id="done"></p>
-</div>
-<button class="btn" onclick="openGame()">🎮 Vilayadalam</button>
-<div id="game" style="display:none">
-<p>Bubble ah click panni odai, score: <span id="score">0</span></p>
-<button id="bubble" onclick="pop()" style="font-size:60px;background:none;border:none">🫧</button>
-</div>
-<button class="btn" onclick="openBreath()">🌸 Moochu Vidalam</button>
-<div id="breath" style="display:none">
-<p>Poo perusa aagumbodhu moochu ulla izhu, chinnadha aagumbodhu veliya vidu</p>
-<div id="flower">🌸</div>
+<div>
+<button class="btn" onclick="pesalam()">💬 Pesalam</button>
+<button class="btn" onclick="vilayadalam()">🎮 Vilayadalam</button>
+<button class="btn" onclick="moochu()">🌬️ Moochu Vidalum</button>
 </div>
 
-<div id="breath" style="display:none">
-<p>Poo perusa aagumbodhu moochu ulla izhu, chinnadha aagumbodhu veliya vidu</p>
-<div id="flower">🌸</div>
+<div id="area"></div>
+
+<h3>📅 Mood History</h3>
+<div id="history" class="small">Innum mood save aagala</div>
+<h3>📊 Mood Chart</h3>
+<div id="chart" class="small">Mood select panna chart varum</div>
 </div>
 
-<p>Paravala, ellam sari aayidum</p>
 <script>
-function show(text){
-document.getElementById("msg").innerText=text;
+const data=[
+["😊","Happy",5,"Semma! Indha sandhosham apdiye irukatum ✨"],
+["😐","Okay",3,"Okay naalum paravala, inniki slow ah pogalam 🌿"],
+["😢","Sad",1,"Azhanum na azhuthudu, naan inga dhan iruken 💜"],
+["😡","Angry",2,"Kovam varudhu na konjam water kudi, deep breath edu 🌬️"],
+["😴","Tired",2,"Romba tired ah? Konjam rest edu, ellame wait pannum 🌙"]
+];
+let saved=JSON.parse(localStorage.getItem("manasu")||"[]");
+const moods=document.getElementById("moods");
+
+data.forEach(d=>{
+ let b=document.createElement("button");
+ b.className="mood"; b.textContent=d[0]; b.title=d[1];
+ b.onclick=()=>{
+  document.querySelectorAll(".mood").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("msg").textContent=d[3];
+  saved.push({mood:d[0],name:d[1],score:d[2],date:new Date().toLocaleDateString()});
+  localStorage.setItem("manasu",JSON.stringify(saved));
+  show();
+ };
+ moods.appendChild(b);
+});
+
+function show(){
+ if(!saved.length)return;
+ document.getElementById("history").innerHTML=
+  saved.slice(-5).reverse().map(x=>`${x.date} - ${x.mood} ${x.name}`).join("<br>");
+ document.getElementById("chart").innerHTML=
+  saved.slice(-7).map(x=>`<div class="barRow"><span>${x.mood}</span><div class="bar" style="width:${x.score*45}px"></div><span>${x.score}/5</span></div>`).join("");
 }
-function openPesalam(){
-document.getElementById("pesalam").style.display="block";
-}
-function erase(){
-document.getElementById("text").value="";
-document.getElementById("done").innerText="Ellam pochu, manasu light aacha?";
+function pesalam(){
+ const lines=["Sollu da, inniki enna aachu?","Manasula enna oditu iruku?","Naan kekuren, bayapadama sollu 💜","Innki oru nalla vishayam enna nadandhuchu?"];
+ document.getElementById("area").textContent=lines[Math.floor(Math.random()*lines.length)];
 }
 let score=0;
-function openGame(){
-document.getElementById("game").style.display="block";
+function vilayadalam(){
+ score=0;
+ document.getElementById("area").innerHTML=`⭐ Star ah 10 second kulla evlo vaati click panna mudiyum paakalaam!<br><button class="mood" onclick="score++;this.textContent='⭐ '+score">⭐ 0</button>`;
 }
-function pop(){
-score=score+1;
-document.getElementById("score").innerText=score;
-document.getElementById("bubble").style.marginLeft=Math.random()*200+"px";
+function moochu(){
+ document.getElementById("area").innerHTML=`<div class="circle"></div>Circle perusaagum bodhu moochu ulla edu...<br>Chinna aagum bodhu veliya vidu 🌬️`;
 }
-function openBreath(){
-document.getElementById("breath").style.display="block";
-}
-function saveMood(mood){
-  localStorage.setItem("todayMood", mood);
-  document.getElementById("moodResult").innerText = "Inniku mood: " + mood;
-}
-let saved = localStorage.getItem("todayMood");
-if(saved){
-  document.getElementById("moodResult").innerText = "Inniku mood: " + saved;
-}
-function saveMood(mood){
-  let history = JSON.parse(localStorage.getItem("moodHistory") || "[]");
-  history.push({date: new Date().toLocaleDateString(), mood: mood});
-  localStorage.setItem("moodHistory", JSON.stringify(history));
-  document.getElementById("moodResult").innerText = "Inniku mood: " + mood;
-  showHistory();
-}
-function showHistory(){
-  let history = JSON.parse(localStorage.getItem("moodHistory") || "[]");
-  document.getElementById("historyList").innerHTML =
-    history.map(h => "<li>" + h.date + " - " + h.mood + "</li>").join("");
-}
-showHistory();
-function showHistory(){
-  let history = JSON.parse(localStorage.getItem("moodHistory") || "[]");
-  document.getElementById("historyList").innerHTML =
-    history.map(h => "<li>" + h.date + " - " + h.mood + "</li>").join("");
-  let happy = history.filter(h => h.mood.includes("Sandhosham")).length;
-  let ok = history.filter(h => h.mood.includes("Paravala")).length;
-  let sad = history.filter(h => h.mood.includes("Kashtam")).length;
-  document.getElementById("chart").innerHTML =
-    "😊 " + "█".repeat(happy) + " " + happy + "<br>" +
-    "😐 " + "█".repeat(ok) + " " + ok + "<br>" +
-    "😢 " + "█".repeat(sad) + " " + sad;
-}
-showHistory();
+show();
 </script>
-<h3>Inniku eppadi feel panra?</h3>
-<button onclick="saveMood('Sandhosham 😊')">😊</button>
-<button onclick="saveMood('Paravala 😐')">😐</button>
-<button onclick="saveMood('Kashtam 😢')">😢</button>
-<p id="moodResult"></p>
-<h3>Mood History</h3>
-<ul id="historyList"></ul>
-<h3>Mood Chart</h3>
-<div id="chart"></div>
-<p>Made by Anitha 🌸</p>
 </body>
 </html>
