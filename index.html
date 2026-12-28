@@ -79,8 +79,21 @@ function show(){
   saved.slice(-7).map(x=>`<div class="barRow"><span>${x.mood}</span><div class="bar" style="width:${x.score*45}px"></div><span>${x.score}/5</span></div>`).join("");
 }
 function pesalam(){
- const lines=["Sollu da, inniki enna aachu?","Manasula enna oditu iruku?","Naan kekuren, bayapadama sollu 💜","Innki oru nalla vishayam enna nadandhuchu?"];
- document.getElementById("area").textContent=lines[Math.floor(Math.random()*lines.length)];
+ document.getElementById("area").innerHTML=`
+ <p>Naan kekuren, bayapadama sollu 💜</p>
+ <input id="chat" placeholder="Inga type pannu..." style="width:75%;padding:12px;border-radius:12px;border:1px solid #ddd">
+ <button onclick="reply()" style="padding:12px;border:0;border-radius:12px;background:#8b5cf6;color:white">Send</button>
+ <p id="reply"></p>`;
+}
+function reply(){
+ let t=document.getElementById("chat").value.toLowerCase();
+ let r="Hmm, puriyudhu da. Innum sollu, naan kekuren 💜";
+ if(t.includes("tired")||t.includes("sleep")) r="Romba tired ah iruka pola 🥺 Konjam rest edu, naan inga dhan irupen.";
+ if(t.includes("sad")||t.includes("azha")||t.includes("kashtam")) r="Kashtama iruka? Paravala da, azhanum na azhuthudu. Naan pogamaaten 💜";
+ if(t.includes("happy")||t.includes("sandhosham")||t.includes("nalla")) r="Aiyoo semma! Un sandhosham paaka enakum sandhosham ✨";
+ if(t.includes("kovam")||t.includes("angry")) r="Kovama iruka? Konjam water kudi, deep breath edu 🌬️ Apram pesalam.";
+ if(t.includes("bayam")||t.includes("scared")) r="Bayapadadha da, naan un kooda dhan iruken 💜";
+ document.getElementById("reply").textContent=r;
 }
 let score=0;
 function vilayadalam(){
